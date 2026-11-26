@@ -1,0 +1,974 @@
+/* =====================================================================
+   Sistema de diseño EsSalud Mi Consulta (extensión) — tokens tomados de
+   las capturas reales de la plataforma: fondo celeste, tarjetas blancas,
+   azul primario, navy oscuro para secundarios, teal para banners/steps
+   activos, rojo para acciones destructivas.
+   ===================================================================== */
+:root {
+  --color-bg: #dff4fa;
+  --color-bg-soft: #eaf9fc;
+  --color-white: #ffffff;
+  --color-primary: #1e88e5;
+  --color-primary-dark: #1567b3;
+  --color-navy: #123a5c;
+  --color-navy-dark: #0c2740;
+  --color-teal: #00a6c0;
+  --color-teal-dark: #027e93;
+  --color-danger: #e5393b;
+  --color-danger-dark: #c62828;
+  --color-gray-bg: #f2f4f6;
+  --color-border: #e1e5ea;
+  --color-text: #223142;
+  --color-text-muted: #667180;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+  --shadow-card: 0 4px 18px rgba(18, 58, 92, 0.08);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  color: var(--color-text);
+  background: var(--color-bg);
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+a {
+  color: var(--color-primary);
+}
+
+/* ---------------------------------------------------------------------
+   Logo
+   --------------------------------------------------------------------- */
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.logo__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--color-navy);
+  color: var(--color-white);
+  font-weight: 700;
+}
+.logo__text {
+  font-size: 12px;
+  color: var(--color-navy);
+  line-height: 1.1;
+}
+.logo__text strong {
+  display: block;
+  color: var(--color-teal-dark);
+  font-size: 14px;
+}
+.logo--lg .logo__badge {
+  width: 56px;
+  height: 56px;
+  font-size: 24px;
+}
+.logo--lg .logo__text {
+  font-size: 16px;
+}
+.logo--lg .logo__text strong {
+  font-size: 20px;
+}
+.logo--sm .logo__text,
+.logo--xs .logo__text {
+  display: none;
+}
+
+/* ---------------------------------------------------------------------
+   Botones
+   --------------------------------------------------------------------- */
+.btn {
+  border: none;
+  border-radius: var(--radius-pill);
+  padding: 12px 22px;
+  font-weight: 600;
+  font-size: 14px;
+  transition: filter 0.15s ease;
+}
+.btn:hover {
+  filter: brightness(1.06);
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.btn-primary {
+  background: var(--color-primary);
+  color: var(--color-white);
+}
+.btn-dark {
+  background: var(--color-navy);
+  color: var(--color-white);
+}
+.btn-danger {
+  background: var(--color-danger);
+  color: var(--color-white);
+}
+.btn-outline {
+  background: transparent;
+  color: var(--color-navy);
+  border: 1px solid var(--color-border);
+}
+.btn-sm {
+  padding: 8px 16px;
+  font-size: 13px;
+}
+.btn-block {
+  width: 100%;
+}
+
+/* ---------------------------------------------------------------------
+   Inputs
+   --------------------------------------------------------------------- */
+.input-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--color-gray-bg);
+  border-radius: var(--radius-md);
+  padding: 11px 14px;
+  margin-bottom: 14px;
+}
+.input-group__icon {
+  color: var(--color-text-muted);
+}
+.input-group__field {
+  border: none;
+  background: transparent;
+  outline: none;
+  width: 100%;
+  font-size: 14px;
+  color: var(--color-text);
+}
+.input-group--error {
+  outline: 1px solid var(--color-danger);
+}
+.input-group__error {
+  display: block;
+  color: var(--color-danger);
+  font-size: 12px;
+  margin-top: -8px;
+}
+label.field-label {
+  font-size: 12px;
+  color: var(--color-text-muted);
+  margin-bottom: 4px;
+  display: block;
+}
+
+/* ---------------------------------------------------------------------
+   Auth pages (Login / Registro)
+   --------------------------------------------------------------------- */
+.auth-page {
+  min-height: 100vh;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24px 16px 60px;
+  overflow: hidden;
+}
+.auth-page__topbar {
+  position: fixed;
+  top: 16px;
+  right: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  z-index: 5;
+}
+.auth-page__center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+  max-width: 380px;
+  z-index: 2;
+}
+.auth-page__decor {
+  position: absolute;
+  width: 140px;
+  height: 100px;
+  opacity: 0.25;
+  background-image: radial-gradient(circle, var(--color-teal) 2px, transparent 3px);
+  background-size: 20px 20px;
+  z-index: 1;
+}
+.auth-page__decor--tl {
+  top: 20px;
+  left: 20px;
+}
+.auth-page__decor--bl {
+  bottom: 20px;
+  left: 20px;
+}
+.auth-page__decor--br {
+  bottom: 20px;
+  right: 20px;
+}
+
+.auth-card {
+  background: var(--color-white);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  padding: 26px 24px;
+  width: 100%;
+}
+.auth-card h1 {
+  font-size: 20px;
+  margin: 0 0 18px;
+  color: var(--color-navy);
+}
+.auth-card__checkbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  margin-bottom: 14px;
+  color: var(--color-text-muted);
+}
+.auth-card__link {
+  display: block;
+  text-align: center;
+  margin: 14px 0;
+  font-size: 13px;
+  color: var(--color-primary);
+  background: none;
+  border: none;
+}
+.auth-card__footnote {
+  text-align: center;
+  font-size: 12px;
+  color: var(--color-text-muted);
+  margin: 10px 0 0;
+}
+.auth-card__error {
+  background: #fdecea;
+  color: var(--color-danger-dark);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  font-size: 13px;
+  margin-bottom: 14px;
+}
+.auth-footer-banner {
+  background: var(--color-navy);
+  color: var(--color-white);
+  text-align: center;
+  font-size: 12px;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  width: 100%;
+  max-width: 380px;
+}
+
+/* ---------------------------------------------------------------------
+   App shell (sidebar + contenido)
+   --------------------------------------------------------------------- */
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+  background: var(--color-bg-soft);
+}
+.sidebar {
+  width: 230px;
+  background: var(--color-white);
+  padding: 20px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  border-right: 1px solid var(--color-border);
+}
+.sidebar__meta {
+  font-size: 12px;
+  color: var(--color-primary);
+}
+.sidebar__meta strong {
+  display: block;
+  font-size: 14px;
+  color: var(--color-navy);
+}
+.sidebar__nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+}
+.sidebar__link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 8px;
+  border-radius: var(--radius-md);
+  color: var(--color-navy);
+  text-decoration: none;
+  font-size: 14px;
+}
+.sidebar__link.active,
+.sidebar__link:hover {
+  background: var(--color-bg-soft);
+  color: var(--color-primary);
+}
+.sidebar__logout {
+  border: none;
+  background: none;
+  color: var(--color-danger);
+  text-align: left;
+  padding: 10px 8px;
+  font-size: 14px;
+}
+
+.app-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.topbar {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 22px;
+  background: var(--color-bg-soft);
+}
+.topbar__logout {
+  display: none; /* se muestra en mobile, ver breakpoint 768px más abajo */
+  background: none;
+  border: none;
+  color: var(--color-danger);
+  font-size: 20px;
+  width: 30px;
+  height: 30px;
+  align-items: center;
+  justify-content: center;
+}
+.app-main {
+  padding: 0 26px 40px;
+  flex: 1;
+}
+
+.page-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: var(--color-navy-dark);
+  color: var(--color-white);
+  padding: 14px 20px;
+  border-radius: var(--radius-md);
+  margin: 18px 0;
+}
+.page-header__back {
+  background: none;
+  border: none;
+  color: var(--color-white);
+  font-size: 18px;
+}
+.page-header h2 {
+  margin: 0;
+  font-size: 16px;
+}
+
+/* ---------------------------------------------------------------------
+   Botón de ayuda "?"
+   --------------------------------------------------------------------- */
+.help-button {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid var(--color-primary);
+  background: var(--color-white);
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+/* ---------------------------------------------------------------------
+   Tour / guía
+   --------------------------------------------------------------------- */
+.guide-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 25, 40, 0.55);
+  z-index: 9990;
+}
+.guide-highlight {
+  position: relative;
+  z-index: 9991;
+  box-shadow: 0 0 0 4px var(--color-primary), 0 0 0 9999px rgba(10, 25, 40, 0.55);
+  border-radius: var(--radius-md);
+}
+.guide-tooltip {
+  position: fixed;
+  width: 320px;
+  background: var(--color-white);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  padding: 16px;
+  z-index: 9999;
+}
+.guide-tooltip__header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-primary);
+  margin-bottom: 6px;
+}
+.guide-tooltip__icon {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1.5px solid var(--color-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-style: italic;
+}
+.guide-tooltip__text {
+  font-size: 13px;
+  color: var(--color-text-muted);
+  margin: 0 0 14px;
+}
+.guide-tooltip__footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.guide-tooltip__skip {
+  background: none;
+  border: none;
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+.guide-tooltip__dots {
+  display: flex;
+  gap: 4px;
+  justify-content: center;
+  margin-top: 10px;
+}
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-border);
+}
+.dot--active {
+  background: var(--color-primary);
+}
+
+/* ---------------------------------------------------------------------
+   Filas de navegación (dashboard), tarjetas, banners
+   --------------------------------------------------------------------- */
+.section-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  margin: 22px 0 10px;
+}
+.banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-radius: var(--radius-md);
+  color: var(--color-white);
+  font-weight: 700;
+  margin-bottom: 6px;
+  border: none;
+  width: 100%;
+  text-align: left;
+}
+.banner--teal {
+  background: linear-gradient(90deg, var(--color-teal), var(--color-primary));
+}
+.banner--navy {
+  background: var(--color-navy);
+  margin-top: 18px;
+}
+
+.row-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+  margin-bottom: 8px;
+  text-align: left;
+}
+.row-link:hover {
+  border-color: var(--color-primary);
+}
+.row-link__icon {
+  font-size: 18px;
+}
+.row-link__text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+}
+.row-link__text small {
+  color: var(--color-text-muted);
+  font-size: 12px;
+}
+.row-link__chevron {
+  color: var(--color-text-muted);
+  font-size: 18px;
+}
+.row-link--danger {
+  border-color: var(--color-danger);
+}
+
+.card {
+  background: var(--color-white);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+/* ---------------------------------------------------------------------
+   Stepper (Reservar Cita)
+   --------------------------------------------------------------------- */
+.stepper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin: 20px 0 26px;
+}
+.stepper__item {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  position: relative;
+}
+.stepper__circle {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--color-gray-bg);
+  color: var(--color-text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+}
+.stepper__circle--active {
+  background: var(--color-teal);
+  color: var(--color-white);
+}
+.stepper__circle--done {
+  background: var(--color-navy);
+  color: var(--color-white);
+}
+.stepper__label {
+  font-size: 11px;
+  margin-top: 6px;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+.stepper__line {
+  position: absolute;
+  top: 20px;
+  left: 100%;
+  width: 60px;
+  height: 2px;
+  background: var(--color-border);
+}
+
+/* ---------------------------------------------------------------------
+   Tabs
+   --------------------------------------------------------------------- */
+.tabs {
+  display: flex;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  margin-bottom: 16px;
+}
+.tabs__item {
+  flex: 1;
+  border: none;
+  background: var(--color-gray-bg);
+  padding: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+.tabs__item--active {
+  background: var(--color-navy);
+  color: var(--color-white);
+}
+
+/* ---------------------------------------------------------------------
+   Estado vacío
+   --------------------------------------------------------------------- */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  color: var(--color-primary);
+  font-weight: 600;
+  text-align: center;
+}
+.empty-state__icon {
+  font-size: 40px;
+  margin-bottom: 12px;
+}
+
+/* ---------------------------------------------------------------------
+   Modal (Cancelar cita, etc.)
+   --------------------------------------------------------------------- */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 25, 40, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 80;
+  padding: 16px;
+}
+.modal {
+  background: var(--color-white);
+  border-radius: var(--radius-lg);
+  width: 100%;
+  max-width: 420px;
+  box-shadow: var(--shadow-card);
+}
+.modal--danger .modal__header h3 {
+  color: var(--color-danger);
+}
+.modal__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px 20px 0;
+}
+.modal__header h3 {
+  margin: 0;
+  font-size: 16px;
+  color: var(--color-navy);
+}
+.modal__close {
+  background: none;
+  border: none;
+  font-size: 20px;
+  color: var(--color-text-muted);
+}
+.modal__body {
+  padding: 16px 20px 22px;
+}
+.modal__row {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--color-border);
+  font-size: 13px;
+}
+.modal__row span:first-child {
+  color: var(--color-text-muted);
+}
+.modal__actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+}
+.modal__actions .btn {
+  flex: 1;
+}
+
+/* ---------------------------------------------------------------------
+   Utilidades
+   --------------------------------------------------------------------- */
+.status-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.status-badge--pendiente {
+  background: #fff3cd;
+  color: #8a6d1a;
+}
+.status-badge--confirmada {
+  background: #d7f3e3;
+  color: #1c7a45;
+}
+.status-badge--cancelada {
+  background: #fde1e1;
+  color: var(--color-danger-dark);
+}
+.status-badge--asistio,
+.status-badge--no_asistio {
+  background: var(--color-gray-bg);
+  color: var(--color-text-muted);
+}
+.status-badge--pendiente_reprogramacion {
+  background: #dbe9fb;
+  color: var(--color-primary-dark);
+}
+
+/* HU-11: propuesta de reprogramación (EFI) pendiente de aceptar/rechazar */
+.reprogramacion-box {
+  background: #eaf3fd;
+  border: 1px solid #bcd8f7;
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  margin: 12px 0;
+  font-size: 13px;
+}
+.reprogramacion-box strong {
+  color: var(--color-primary-dark);
+}
+.reprogramacion-box p {
+  margin: 6px 0;
+}
+
+/* HU-11: lista de opciones de horario propuestas — el paciente elige una */
+.opciones-reprogramacion__lista {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 10px 0;
+}
+.opciones-reprogramacion__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--color-white);
+  border: 1px solid #bcd8f7;
+  border-radius: var(--radius);
+  padding: 8px 12px;
+  cursor: pointer;
+  font-size: 13px;
+}
+.opciones-reprogramacion__item input[type='radio'] {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+}
+
+.requisitos-box {
+  background: #fff8e6;
+  border: 1px solid #f0d999;
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  margin: 12px 0;
+  font-size: 13px;
+}
+.requisitos-box strong {
+  color: #8a6d1a;
+}
+.requisitos-box ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+.requisitos-box__aviso {
+  font-size: 12px;
+  color: var(--color-text-muted);
+  font-style: italic;
+}
+/* HU-13: agenda institucional vigente de un médico (solo consulta) */
+.agenda-medico__filtros {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+@media (max-width: 600px) {
+  .agenda-medico__filtros {
+    grid-template-columns: 1fr;
+  }
+}
+
+.badge-obligatorio,
+.badge-recomendado {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  margin-left: 4px;
+}
+.badge-obligatorio {
+  background: #fde1e1;
+  color: var(--color-danger-dark);
+}
+.badge-recomendado {
+  background: #e3f2fd;
+  color: var(--color-primary-dark);
+}
+
+.badge-nuevo {
+  background: var(--color-teal);
+  color: var(--color-white);
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  margin-left: 8px;
+}
+
+.text-center {
+  text-align: center;
+}
+.mt-16 {
+  margin-top: 16px;
+}
+.flex-between {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* =====================================================================
+   Responsive (RNF-03: "El sistema deberá adaptarse correctamente a
+   diferentes resoluciones de pantalla y dispositivos"). El contenido
+   (cards, inputs, modales) ya era fluido con anchos al 100%; lo que
+   faltaba era que el layout general (app-shell con sidebar fija de
+   230px) reaccionara en pantallas angostas. En mobile, el sidebar se
+   convierte en una barra inferior fija de navegación, mismo patrón que
+   usan la mayoría de apps de trámites en celular (y coherente con que
+   las capturas reales de Mi Consulta que usamos de referencia son de
+   una vista móvil).
+   ===================================================================== */
+
+/* Pantallas muy anchas: evita que las tarjetas se estiren de borde a
+   borde y pierdan legibilidad. */
+@media (min-width: 1400px) {
+  .app-main {
+    max-width: 760px;
+    margin: 0 auto;
+    width: 100%;
+  }
+}
+
+/* Tablet: sidebar un poco más angosta. */
+@media (max-width: 1024px) {
+  .sidebar {
+    width: 190px;
+  }
+  .app-main {
+    padding: 0 18px 40px;
+  }
+}
+
+/* Mobile: sidebar -> barra inferior fija de navegación. */
+@media (max-width: 768px) {
+  .app-shell {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: auto;
+    height: 64px;
+    flex-direction: row;
+    align-items: center;
+    padding: 0 4px;
+    border-right: none;
+    border-top: 1px solid var(--color-border);
+    box-shadow: 0 -2px 10px rgba(18, 58, 92, 0.08);
+    z-index: 50;
+    gap: 0;
+  }
+  .sidebar .logo,
+  .sidebar__meta,
+  .sidebar__logout {
+    display: none;
+  }
+  .sidebar__nav {
+    flex-direction: row;
+    justify-content: space-around;
+    width: 100%;
+    gap: 0;
+  }
+  .sidebar__link {
+    flex-direction: column;
+    gap: 2px;
+    font-size: 10px;
+    padding: 6px 2px;
+    text-align: center;
+    border-radius: 0;
+  }
+  .sidebar__link span:first-child {
+    font-size: 18px;
+  }
+
+  .app-content {
+    padding-bottom: 64px; /* espacio para no quedar tapado por la barra inferior */
+  }
+  .app-main {
+    padding: 0 14px 32px;
+  }
+  .topbar {
+    padding: 12px 16px;
+  }
+  .topbar__logout {
+    display: inline-flex;
+  }
+
+  .stepper__circle {
+    width: 32px;
+    height: 32px;
+    font-size: 13px;
+  }
+  .stepper__label {
+    font-size: 9px;
+  }
+  .stepper__line {
+    width: 30px;
+    top: 16px;
+  }
+
+  .guide-tooltip {
+    width: calc(100vw - 32px);
+    max-width: 320px;
+  }
+
+  .modal__actions {
+    flex-direction: column;
+  }
+}
+
+/* Celulares chicos: recorta lo justo para que nada se corte. */
+@media (max-width: 380px) {
+  .card,
+  .auth-card {
+    padding: 16px;
+  }
+  .stepper__label {
+    display: none;
+  }
+  .sidebar__link {
+    font-size: 9px;
+  }
+}
