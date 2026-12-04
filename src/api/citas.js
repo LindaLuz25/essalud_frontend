@@ -4,10 +4,7 @@ export function agendarCita(idHorario) {
   return client.post('/api/v1/citas', null, { params: { idHorario } }).then((r) => r.data);
 }
 
-// La confirmación de la cita ya no la hace el paciente: el área
-// administrativa llama por teléfono y confirma desde EFI (endpoint
-// /confirmar ahora es ADMIN-only). Desde Mi Consulta el paciente solo
-// puede cancelar su cita.
+// El paciente puede cancelar su cita mientras todavía no haya ocurrido.
 export function cancelarCita(idCita, motivo) {
   return client
     .patch(`/api/v1/citas/${idCita}/cancelar`, null, { params: { motivo } })
@@ -19,8 +16,8 @@ export function misCitas() {
 }
 
 // HU-11: el área administrativa (EFI) propuso una o varias opciones de
-// horario para reprogramar la cita; el paciente elige UNA (queda
-// CONFIRMADA en ese horario, las demás opciones se liberan) o rechaza
+// horario para reprogramar la cita; el paciente elige UNA (queda pendiente
+// de asistencia en ese horario, las demás opciones se liberan) o rechaza
 // todas (queda CANCELADA).
 export function aceptarReprogramacion(idCita, idHorarioElegido) {
   return client

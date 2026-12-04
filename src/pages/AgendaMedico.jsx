@@ -7,29 +7,17 @@ import { consultarAgendaMedico } from '../api/horarios.js';
 import PageHeader from '../components/layout/PageHeader.jsx';
 import Button from '../components/ui/Button.jsx';
 import EmptyState from '../components/ui/EmptyState.jsx';
+import SelectInput from '../components/ui/SelectInput.jsx';
+import { Stethoscope, UserRound, ChevronLeft, ChevronRight, Clock, Building2 } from 'lucide-react';
+import { MESES_LARGOS, formatearFechaLarga, formatearHora, agruparPorFecha } from '../utils/formato.js';
 
 const PASOS_GUIA = [
   {
     targetId: 'agenda-medico-filtros',
-    title: 'Agenda de Médico',
+    title: 'Agenda Médica',
     text: 'Elige la especialidad y el médico (por ejemplo, tu médico de cabecera) para ver qué días y horarios tiene programados en el mes. Esto es solo informativo: no reserva ningún cupo por ti.',
   },
 ];
-
-const MESES_LARGOS = [
-  'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
-  'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre',
-];
-
-function formatearFechaLarga(fechaIso) {
-  // fechaIso viene como "YYYY-MM-DD"; se arma la fecha con componentes
-  // sueltos (no "new Date(fechaIso)") para no arrastrar corrimiento de
-  // huso horario al parsear el string como UTC.
-  const [anio, mes, dia] = fechaIso.split('-').map(Number);
-  const fecha = new Date(anio, mes - 1, dia);
-  const diaSemana = fecha.toLocaleDateString('es-PE', { weekday: 'long' });
-  return `${diaSemana.charAt(0).toUpperCase()}${diaSemana.slice(1)} ${dia} de ${MESES_LARGOS[mes - 1]}`;
-}
 
 export default function AgendaMedico() {
   const navigate = useNavigate();
@@ -112,106 +100,93 @@ export default function AgendaMedico() {
     }
   }
 
-  const diasAgrupados = useMemo(() => {
-    if (!agenda) return [];
-    const porFecha = new Map();
-    for (const bloque of agenda) {
-      if (!porFecha.has(bloque.fecha)) porFecha.set(bloque.fecha, []);
-      porFecha.get(bloque.fecha).push(bloque);
-    }
-    return Array.from(porFecha.entries());
-  }, [agenda]);
+  const diasAgrupados = useMemo(() => (agenda ? agruparPorFecha(agenda) : []), [agenda]);
 
   const medicoElegido = medicos.find((m) => m.cmp === cmpMedico);
 
   return (
     <div>
-      <PageHeader title="Agenda de Médico" />
+      <PageHeader title="Agenda Médica" />
 
       <div id="agenda-medico-filtros" className="card">
-        <p className="requisitos-box__aviso" style={{ marginBottom: 12 }}>
+        <p className="hint">
           Consulta los días y horarios programados de un médico para planificar tu próxima cita
           (útil si ya tienes un médico de cabecera). Esta consulta es solo informativa: no reserva
           ni asigna ningún cupo.
         </p>
 
         <div className="agenda-medico__filtros">
-          <div className="input-group" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
-            <label className="field-label">Especialidad</label>
-            <select
-              className="input-group__field"
+          <div>
+            <label className="field-label" htmlFor="agenda-especialidad">Especialidad</label>
+            <SelectInput
+              id="agenda-especialidad"
+              icon={Stethoscope}
               value={idEspecialidad}
               onChange={(e) => elegirEspecialidad(e.target.value)}
-            >
-              <option value="">Selecciona...</option>
-              {especialidades.map((esp) => (
-                <option key={esp.idEspecialidad} value={esp.idEspecialidad}>
-                  {esp.nombre}
-                </option>
-              ))}
-            </select>
+              placeholder="Selecciona..."
+              options={especialidades.map((esp) => ({ value: esp.idEspecialidad, label: esp.nombre }))}
+            />
           </div>
 
-          <div className="input-group" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
-            <label className="field-label">Médico</label>
-            <select
-              className="input-group__field"
+          <div>
+            <label className="field-label" htmlFor="agenda-medico">Médico</label>
+            <SelectInput
+              id="agenda-medico"
+              icon={UserRound}
               value={cmpMedico}
               onChange={(e) => elegirMedico(e.target.value)}
               disabled={!idEspecialidad || cargandoMedicos}
-            >
-              <option value="">Selecciona...</option>
-              {medicos.map((m) => (
-                <option key={m.cmp} value={m.cmp}>
-                  {m.nombreCompleto}
-                </option>
-              ))}
-            </select>
+              placeholder={cargandoMedicos ? 'Cargando...' : 'Selecciona...'}
+              options={medicos.map((m) => ({ value: m.cmp, label: m.nombreCompleto }))}
+            />
           </div>
         </div>
       </div>
 
-      {error && <div className="auth-card__error">{error}</div>}
+      {error && <div className="alert alert--error">{error}</div>}
 
       {cmpMedico && (
         <div className="card">
-          <div className="flex-between">
-            <Button variant="outline" className="btn-sm" onClick={mesAnterior} disabled={cargandoAgenda}>
-              ‹ Anterior
+          <div className="month-nav">
+            <Button variant="outline" className="btn-sm btn-icon" onClick={mesAnterior} disabled={cargandoAgenda} aria-label="Mes anterior">
+              <ChevronLeft size={18} /> Anterior
             </Button>
-            <strong style={{ textTransform: 'capitalize' }}>
+            <strong className="month-nav__label">
               {MESES_LARGOS[mes - 1]} {anio}
             </strong>
-            <Button variant="outline" className="btn-sm" onClick={mesSiguiente} disabled={cargandoAgenda}>
-              Siguiente ›
+            <Button variant="outline" className="btn-sm btn-icon" onClick={mesSiguiente} disabled={cargandoAgenda} aria-label="Mes siguiente">
+              Siguiente <ChevronRight size={18} />
             </Button>
           </div>
 
           {medicoElegido && (
-            <p style={{ marginTop: 10, color: 'var(--color-text-muted)' }}>
-              {medicoElegido.nombreCompleto} — {medicoElegido.centroAsistencial}
+            <p className="muted agenda-medico__doctor">
+              <UserRound size={15} aria-hidden="true" /> {medicoElegido.nombreCompleto}
+              <span className="dot-sep">·</span>
+              <Building2 size={15} aria-hidden="true" /> {medicoElegido.centroAsistencial}
             </p>
           )}
 
           <div className="section-title">Días programados</div>
 
+          {cargandoAgenda && <p className="muted">Cargando agenda...</p>}
           {!cargandoAgenda && diasAgrupados.length === 0 && (
             <EmptyState message="Este médico no tiene atenciones programadas en este mes." />
           )}
 
           {diasAgrupados.map(([fecha, bloques]) => (
-            <div key={fecha} className="card" style={{ boxShadow: 'none', border: '1px solid var(--color-border)' }}>
-              <strong>{formatearFechaLarga(fecha)}</strong>
-              <div className="opciones-reprogramacion__lista" style={{ marginTop: 8 }}>
+            <div key={fecha} className="agenda-day">
+              <strong className="agenda-day__date">{formatearFechaLarga(fecha)}</strong>
+              <div className="agenda-day__slots">
                 {bloques.map((b) => (
-                  <div key={`${fecha}-${b.horaInicio}`} className="flex-between">
-                    <span>
-                      {b.horaInicio} - {b.horaFin}
-                    </span>
-                    <span className={`status-badge status-badge--${b.disponible ? 'confirmada' : 'cancelada'}`}>
-                      {b.disponible ? 'Disponible' : 'Ocupado'}
-                    </span>
-                  </div>
+                  <span
+                    key={`${fecha}-${b.horaInicio}`}
+                    className={`agenda-slot ${b.disponible ? 'agenda-slot--libre' : 'agenda-slot--ocupado'}`}
+                    title={b.disponible ? 'Disponible' : 'Ocupado'}
+                  >
+                    <Clock size={14} aria-hidden="true" /> {formatearHora(b.horaInicio)}
+                    <small>{b.disponible ? 'Disponible' : 'Ocupado'}</small>
+                  </span>
                 ))}
               </div>
             </div>
@@ -219,7 +194,7 @@ export default function AgendaMedico() {
 
           {diasAgrupados.length > 0 && (
             <Button variant="primary" className="btn-block mt-16" onClick={() => navigate('/reservar-cita')}>
-              Ir a reservar una cita
+              Ir a agendar una cita
             </Button>
           )}
         </div>

@@ -1,10 +1,10 @@
-// Réplica del estado vacío "enfermerita" que se ve en Citas Pendientes /
-// Atenciones Realizadas de la web real: ícono + mensaje corto.
-export default function EmptyState({ message = 'No tenemos información que mostrar!' }) {
+import { Stethoscope } from 'lucide-react';
+
+export default function EmptyState({ message = '¡No tenemos información que mostrar!' }) {
   return (
     <div className="empty-state">
       <div className="empty-state__icon" aria-hidden="true">
-        🩺
+        <Stethoscope size={34} />
       </div>
       <p>{message}</p>
     </div>

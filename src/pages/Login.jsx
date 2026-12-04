@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { usePageGuide } from '../hooks/usePageGuide.js';
 import TextInput from '../components/ui/TextInput.jsx';
 import Button from '../components/ui/Button.jsx';
+import { UserRound, Lock, Eye, EyeOff, Phone } from 'lucide-react';
 
 const PASOS_GUIA = [
   {
@@ -61,26 +62,39 @@ export default function Login() {
         <form onSubmit={handleSubmit}>
           <TextInput
             id="login-usuario"
-            icon="👤"
-            placeholder="Número de Documento"
+            icon={UserRound}
+            placeholder="Número de Documento (DNI o C.E.)"
+            inputMode="numeric"
+            autoComplete="username"
             value={username}
             onChange={(e) => setUsername(e.target.value)}
             required
           />
-          <TextInput
-            icon="🔒"
-            type={verPassword ? 'text' : 'password'}
-            placeholder="Contraseña"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
+          <div className="password-field">
+            <TextInput
+              icon={Lock}
+              type={verPassword ? 'text' : 'password'}
+              placeholder="Contraseña"
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
+            <button
+              type="button"
+              className="password-field__toggle"
+              onClick={() => setVerPassword((v) => !v)}
+              aria-label={verPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+            >
+              {verPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+            </button>
+          </div>
           <label className="auth-card__checkbox">
             <input type="checkbox" checked={recordar} onChange={(e) => setRecordar(e.target.checked)} />
             Recordar Cuenta
           </label>
 
-          {error && <div className="auth-card__error">{error}</div>}
+          {error && <div className="alert alert--error">{error}</div>}
 
           <Button type="submit" variant="primary" className="btn-block" disabled={cargando}>
             {cargando ? 'Ingresando...' : 'Ingresar'}
@@ -97,15 +111,18 @@ export default function Login() {
         </button>
 
         <p className="auth-card__footnote">¿Aún no tienes una cuenta EsSalud Mi Consulta?</p>
-        <Link id="login-crear-cuenta" to="/registro">
-          <Button type="button" variant="dark" className="btn-block">
-            Crear cuenta
-          </Button>
+        <Link id="login-crear-cuenta" to="/registro" className="btn btn-dark btn-block">
+          Crear cuenta
         </Link>
       </div>
 
-      <div className="auth-footer-banner">Consultas al 3500900 Opción 2 para Lima y Callao.</div>
-      <div className="auth-footer-banner">Provincias a EsSalud en Línea de la Red de su región.</div>
+      <div className="auth-footer-banner">
+        <Phone size={15} aria-hidden="true" />
+        <span>
+          Consultas al <strong>3500900</strong> Opción 2 para Lima y Callao. Provincias a EsSalud en Línea de la Red de
+          su región.
+        </span>
+      </div>
     </>
   );
 }

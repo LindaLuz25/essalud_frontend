@@ -7,20 +7,45 @@ import Tabs from '../components/ui/Tabs.jsx';
 import Button from '../components/ui/Button.jsx';
 import Modal from '../components/ui/Modal.jsx';
 import EmptyState from '../components/ui/EmptyState.jsx';
+import { CalendarDays, Clock, Building2, UserRound, ClipboardList } from 'lucide-react';
+import { formatearFechaLarga, formatearHora } from '../utils/formato.js';
 
 const PASOS_GUIA = [
   {
     targetId: 'citas-tabs',
     title: 'Citas Programadas',
-    text: 'Aquí ves tus citas activas y tu historial. La confirmación de la cita la hace el área administrativa cuando te llama por teléfono; desde aquí puedes cancelarla si ya no puedes asistir. Revisa también los requisitos que debes traer antes de asistir.',
+    text: 'En "Pendientes" ves las citas que todavía no ocurren; desde aquí puedes cancelarlas si ya no puedes asistir. En "Historial" quedan las citas canceladas y las que ya pasaron. Revisa también los requisitos que debes traer antes de asistir.',
   },
 ];
 
-const ACTIVAS = ['PENDIENTE', 'CONFIRMADA', 'PENDIENTE_REPROGRAMACION'];
-
 const ETIQUETAS_ESTADO = {
+  PENDIENTE: 'Cita por Atender',
   PENDIENTE_REPROGRAMACION: 'Reprogramación pendiente',
+  CANCELADA: 'Cancelada',
+  FINALIZADA: 'Finalizada', // cita pendiente cuya fecha y hora ya pasaron
+  ASISTIO: 'Asistió',
+  NO_ASISTIO: 'No asistió',
 };
+
+// true si la fecha y hora de inicio de la cita ya pasaron.
+function yaPaso(cita) {
+  const [anio, mes, dia] = cita.horario.fecha.split('-').map(Number);
+  const [h, m] = cita.horario.horaInicio.split(':').map(Number);
+  return new Date(anio, mes - 1, dia, h, m) <= new Date();
+}
+
+// Estado que se muestra: una cita pendiente que ya pasó figura como
+// "Finalizada" y se mueve al historial.
+function estadoVisible(cita) {
+  return cita.estado === 'PENDIENTE' && yaPaso(cita) ? 'FINALIZADA' : cita.estado;
+}
+
+// Pendientes = citas que todavía no ocurren (o con una propuesta de
+// reprogramación por responder). Todo lo demás va al Historial.
+function esPendiente(cita) {
+  const estado = estadoVisible(cita);
+  return estado === 'PENDIENTE' || estado === 'PENDIENTE_REPROGRAMACION';
+}
 
 function EstadoBadge({ estado }) {
   return (
@@ -37,7 +62,9 @@ function RequisitosReminder({ requisitos }) {
   if (!requisitos || requisitos.length === 0) return null;
   return (
     <div className="requisitos-box">
-      <strong>Ten en cuenta, debes traer:</strong>
+      <strong>
+        <ClipboardList size={16} aria-hidden="true" /> Ten en cuenta, debes traer:
+      </strong>
       <ul>
         {requisitos.map((r) => (
           <li key={r.idRequisito}>
@@ -52,7 +79,7 @@ function RequisitosReminder({ requisitos }) {
 
 // HU-11: aviso de que el área administrativa (EFI) propuso reprogramar
 // esta cita, con una o varias opciones de horario. Se muestra en vez de
-// los botones Confirmar/Cancelar mientras la cita está
+// los botones de cancelar mientras la cita está
 // PENDIENTE_REPROGRAMACION. El paciente elige una opción y confirma, o
 // rechaza todas.
 function PropuestaReprogramacion({ cita, onAceptar, onRechazar, disabled }) {
@@ -82,7 +109,9 @@ function PropuestaReprogramacion({ cita, onAceptar, onRechazar, disabled }) {
               disabled={disabled}
             />
             <span>
-              <strong>{op.fecha} · {op.horaInicio}</strong>
+              <strong>
+                {formatearFechaLarga(op.fecha)} · {formatearHora(op.horaInicio)}
+              </strong>
               <br />
               {op.nombreMedico} — {op.centroAsistencial}
             </span>
@@ -92,7 +121,7 @@ function PropuestaReprogramacion({ cita, onAceptar, onRechazar, disabled }) {
 
       <div className="modal__actions">
         <Button variant="primary" onClick={() => onAceptar(elegido)} disabled={disabled || !elegido}>
-          Confirmar esta opción
+          Aceptar esta opción
         </Button>
         <Button variant="danger" onClick={onRechazar} disabled={disabled}>
           Rechazar todas
@@ -131,7 +160,7 @@ export default function MisCitas() {
     const idsActivos = Array.from(
       new Set(
         citas
-          .filter((c) => ACTIVAS.includes(c.estado))
+          .filter(esPendiente)
           .map((c) => c.horario.idEspecialidad)
       )
     ).filter((id) => !(id in requisitosPorEspecialidad));
@@ -146,7 +175,7 @@ export default function MisCitas() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [citas]);
 
-  const citasFiltradas = citas.filter((c) => (tab === 'activas' ? ACTIVAS.includes(c.estado) : !ACTIVAS.includes(c.estado)));
+  const citasFiltradas = citas.filter((c) => (tab === 'activas' ? esPendiente(c) : !esPendiente(c)));
 
   function abrirCancelar(cita) {
     setCitaCancelar(cita);
@@ -196,7 +225,7 @@ export default function MisCitas() {
       <div id="citas-tabs">
         <Tabs
           tabs={[
-            { value: 'activas', label: 'Activas' },
+            { value: 'activas', label: 'Pendientes' },
             { value: 'historial', label: 'Historial' },
           ]}
           active={tab}
@@ -204,25 +233,33 @@ export default function MisCitas() {
         />
       </div>
 
-      {error && <div className="auth-card__error">{error}</div>}
-      {!cargando && citasFiltradas.length === 0 && <EmptyState message="No tenemos citas que mostrar!" />}
+      {error && <div className="alert alert--error">{error}</div>}
+      {cargando && <p className="muted">Cargando tus citas...</p>}
+      {!cargando && citasFiltradas.length === 0 && <EmptyState message="¡No tenemos citas que mostrar!" />}
 
       {citasFiltradas.map((cita) => (
-        <div key={cita.idCita} className="card">
+        <div key={cita.idCita} className="card cita-card">
           <div className="flex-between">
-            <strong>{cita.horario.nombreEspecialidad}</strong>
-            <EstadoBadge estado={cita.estado} />
+            <strong className="cita-card__title">{cita.horario.nombreEspecialidad}</strong>
+            <EstadoBadge estado={estadoVisible(cita)} />
           </div>
-          <p>
-            {cita.horario.nombreMedico}
-            <br />
-            {cita.horario.fecha} · {cita.horario.horaInicio}
-            <br />
-            {cita.horario.centroAsistencial}
-          </p>
-          {cita.motivoCancelacion && <p>Motivo: {cita.motivoCancelacion}</p>}
+          <ul className="cita-card__info">
+            <li>
+              <UserRound size={16} aria-hidden="true" /> {cita.horario.nombreMedico}
+            </li>
+            <li>
+              <CalendarDays size={16} aria-hidden="true" /> {formatearFechaLarga(cita.horario.fecha)}
+            </li>
+            <li>
+              <Clock size={16} aria-hidden="true" /> Hora de inicio: {formatearHora(cita.horario.horaInicio)}
+            </li>
+            <li>
+              <Building2 size={16} aria-hidden="true" /> {cita.horario.centroAsistencial}
+            </li>
+          </ul>
+          {cita.motivoCancelacion && <p className="muted">Motivo: {cita.motivoCancelacion}</p>}
 
-          {ACTIVAS.includes(cita.estado) && (
+          {esPendiente(cita) && (
             <RequisitosReminder requisitos={requisitosPorEspecialidad[cita.horario.idEspecialidad]} />
           )}
 
@@ -235,19 +272,12 @@ export default function MisCitas() {
             />
           )}
 
-          {ACTIVAS.includes(cita.estado) && cita.estado !== 'PENDIENTE_REPROGRAMACION' && (
-            <>
-              {cita.estado === 'PENDIENTE' && (
-                <p className="requisitos-box__aviso">
-                  El área administrativa te llamará para confirmar esta cita antes de la fecha de atención.
-                </p>
-              )}
-              <div className="modal__actions">
-                <Button variant="danger" onClick={() => abrirCancelar(cita)} disabled={accionEnCurso}>
-                  Cancelar Cita
-                </Button>
-              </div>
-            </>
+          {estadoVisible(cita) === 'PENDIENTE' && (
+            <div className="modal__actions">
+              <Button variant="danger" onClick={() => abrirCancelar(cita)} disabled={accionEnCurso}>
+                Cancelar Cita
+              </Button>
+            </div>
           )}
         </div>
       ))}
@@ -257,11 +287,11 @@ export default function MisCitas() {
           <p>¿Está seguro de cancelar su cita?</p>
           <div className="modal__row">
             <span>Fecha de Cita</span>
-            <span>{citaCancelar.horario.fecha}</span>
+            <span>{formatearFechaLarga(citaCancelar.horario.fecha)}</span>
           </div>
           <div className="modal__row">
-            <span>Hora de Cita</span>
-            <span>{citaCancelar.horario.horaInicio}</span>
+            <span>Hora de inicio</span>
+            <span>{formatearHora(citaCancelar.horario.horaInicio)}</span>
           </div>
           <div className="modal__row">
             <span>Especialidad</span>
@@ -281,8 +311,8 @@ export default function MisCitas() {
             />
           </div>
           <div className="modal__actions">
-            <Button variant="primary" onClick={confirmarCancelacion} disabled={accionEnCurso}>
-              Sí, Cancelar
+            <Button variant="danger" onClick={confirmarCancelacion} disabled={accionEnCurso}>
+              {accionEnCurso ? 'Cancelando...' : 'Sí, cancelar'}
             </Button>
             <Button variant="outline" onClick={() => setCitaCancelar(null)}>
               Cerrar

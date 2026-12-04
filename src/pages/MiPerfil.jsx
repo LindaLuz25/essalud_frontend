@@ -4,6 +4,10 @@ import { obtenerPerfil, actualizarContacto } from '../api/pacientes.js';
 import PageHeader from '../components/layout/PageHeader.jsx';
 import TextInput from '../components/ui/TextInput.jsx';
 import Button from '../components/ui/Button.jsx';
+import { Mail, Smartphone, CheckCircle2 } from 'lucide-react';
+import { formatearFechaLarga } from '../utils/formato.js';
+
+const NOMBRE_DOCUMENTO = { DNI: 'D.N.I.', CE: 'C.E.' };
 
 const PASOS_GUIA = [
   {
@@ -15,8 +19,8 @@ const PASOS_GUIA = [
 
 // Extensión "Mi Perfil" (fuera de las HU/RN/RF originales, aprobada
 // explícitamente por el usuario el 2026-07-19): solo permite editar
-// correo y teléfono. Los datos de identidad (nombres, DNI, fecha de
-// nacimiento, tipo de seguro) se muestran de solo lectura porque en un
+// correo y teléfono. Los datos de identidad (nombres, documento, fecha
+// de nacimiento) se muestran de solo lectura porque en un
 // caso real dependen del padrón institucional de EsSalud, no de lo que
 // el propio asegurado autoedite.
 export default function MiPerfil() {
@@ -42,17 +46,27 @@ export default function MiPerfil() {
   }, []);
 
   const correoValido = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo);
+  const celularValido = !telefono || /^9[0-9]{8}$/.test(telefono);
+  // Solo se habilita "Guardar" si de verdad cambió algo.
+  const huboCambios =
+    !!perfil &&
+    (correo.trim().toLowerCase() !== (perfil.correo || '').toLowerCase() || telefono !== (perfil.telefono || ''));
 
   async function handleSubmit(e) {
     e.preventDefault();
-    if (!correoValido) return;
+    if (!correoValido || !celularValido || !huboCambios) return;
+    const cambioCorreo = correo.trim().toLowerCase() !== (perfil.correo || '').toLowerCase();
     setGuardando(true);
     setError('');
     setExito('');
     try {
       const actualizado = await actualizarContacto(correo, telefono);
       setPerfil(actualizado);
-      setExito('Tus datos de contacto se actualizaron correctamente.');
+      setExito(
+        cambioCorreo
+          ? 'Tus datos se actualizaron correctamente. Enviamos un aviso a tu correo anterior y una confirmación a tu nuevo correo.'
+          : 'Tus datos se actualizaron correctamente. Te enviamos una confirmación a tu correo.'
+      );
     } catch (err) {
       setError(err.mensaje);
     } finally {
@@ -64,7 +78,7 @@ export default function MiPerfil() {
     return (
       <div>
         <PageHeader title="Mi Perfil" />
-        <div className="card">Cargando...</div>
+        <div className="card muted">Cargando...</div>
       </div>
     );
   }
@@ -73,14 +87,14 @@ export default function MiPerfil() {
     <div>
       <PageHeader title="Mi Perfil" />
 
-      {error && <div className="auth-card__error">{error}</div>}
+      {error && <div className="alert alert--error">{error}</div>}
 
       {perfil && (
         <div className="card">
-          <h3>Mis datos</h3>
+          <h3 className="card__title">Mis datos</h3>
           <div className="modal__row">
-            <span>DNI</span>
-            <span>{perfil.dni}</span>
+            <span>{NOMBRE_DOCUMENTO[perfil.tipoDocumento] || 'Documento'}</span>
+            <span>{perfil.numeroDocumento}</span>
           </div>
           <div className="modal__row">
             <span>Nombres</span>
@@ -94,24 +108,21 @@ export default function MiPerfil() {
           </div>
           <div className="modal__row">
             <span>Fecha de nacimiento</span>
-            <span>{perfil.fechaNacimiento}</span>
+            <span>{formatearFechaLarga(perfil.fechaNacimiento)}</span>
           </div>
-          <div className="modal__row">
-            <span>Tipo de seguro</span>
-            <span>{perfil.tipoSeguro}</span>
-          </div>
-          <p className="requisitos-box__aviso mt-16">
-            Estos datos dependen del padrón de EsSalud y no se pueden editar desde aquí.
+          <p className="hint mt-16">
+            Estos datos dependen del padrón de EsSalud y no se pueden editar desde aquí. Si necesitas
+            modificarlos, acércate al área de Admisión de EsSalud.
           </p>
         </div>
       )}
 
       <div className="card">
-        <h3 id="perfil-contacto">Datos de contacto</h3>
+        <h3 id="perfil-contacto" className="card__title">Datos de contacto</h3>
         <form onSubmit={handleSubmit}>
           <label className="field-label">Correo electrónico</label>
           <TextInput
-            icon="✉"
+            icon={Mail}
             type="email"
             placeholder="Correo (para tus notificaciones de citas)"
             value={correo}
@@ -120,15 +131,27 @@ export default function MiPerfil() {
             required
           />
           <label className="field-label">Celular</label>
-          <TextInput icon="📱" placeholder="Celular" value={telefono} onChange={(e) => setTelefono(e.target.value)} />
+          <TextInput
+            icon={Smartphone}
+            placeholder="Celular"
+            inputMode="numeric"
+            maxLength={9}
+            value={telefono}
+            onChange={(e) => setTelefono(e.target.value.replace(/\D/g, ''))}
+            error={!celularValido ? 'El celular debe tener 9 dígitos y empezar con 9.' : ''}
+          />
 
-          {exito && <div className="requisitos-box mt-16">{exito}</div>}
+          {exito && (
+            <div className="alert alert--success">
+              <CheckCircle2 size={18} aria-hidden="true" /> {exito}
+            </div>
+          )}
 
           <Button
             type="submit"
             variant="primary"
             className="btn-block mt-16"
-            disabled={!correoValido || guardando}
+            disabled={!correoValido || !celularValido || !huboCambios || guardando}
           >
             {guardando ? 'Guardando...' : 'Guardar cambios'}
           </Button>

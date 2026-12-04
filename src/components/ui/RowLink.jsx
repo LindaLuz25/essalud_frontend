@@ -1,14 +1,21 @@
-// La fila blanca con ícono + texto + chevron ">" que se repite en todo
-// el dashboard real (Citas Programadas, Recetas, etc.)
-export default function RowLink({ icon, title, subtitle, onClick, tone = 'default', id }) {
+import { ChevronRight } from 'lucide-react';
+
+// Fila blanca con ícono + texto + chevron, que se repite en todo el
+// dashboard (Citas Programadas, especialidades, médicos, etc.).
+// icon: componente de lucide-react.
+export default function RowLink({ icon: Icon, title, subtitle, onClick, tone = 'default', id }) {
   return (
     <button type="button" id={id} className={`row-link row-link--${tone}`} onClick={onClick}>
-      <span className="row-link__icon">{icon}</span>
+      {Icon && (
+        <span className="row-link__icon" aria-hidden="true">
+          <Icon size={20} />
+        </span>
+      )}
       <span className="row-link__text">
         <strong>{title}</strong>
         {subtitle && <small>{subtitle}</small>}
       </span>
-      <span className="row-link__chevron">›</span>
+      <ChevronRight size={18} className="row-link__chevron" aria-hidden="true" />
     </button>
   );
 }
