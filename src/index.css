@@ -197,6 +197,10 @@ svg {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
+  margin-bottom: 14px;
+}
+.field-row > .field {
+  margin-bottom: 0; /* el espacio lo da la fila (resaltado de la guía más ajustado) */
 }
 .field-row--doc {
   grid-template-columns: 1fr 160px;

@@ -11,9 +11,14 @@ const NOMBRE_DOCUMENTO = { DNI: 'D.N.I.', CE: 'C.E.' };
 
 const PASOS_GUIA = [
   {
+    targetId: 'perfil-datos',
+    title: 'Mis datos',
+    text: 'Estos son tus datos de identidad. Se muestran solo para consulta; si necesitas modificarlos, acércate al área de Admisión de EsSalud.',
+  },
+  {
     targetId: 'perfil-contacto',
-    title: 'Actualiza tus Datos de Contacto',
-    text: 'Aquí puedes corregir tu correo y celular. Es importante que estén bien, porque a tu correo llegan las notificaciones de tus citas.',
+    title: 'Actualiza tus datos de contacto',
+    text: 'Aquí puedes corregir tu correo y celular. Mantén un correo válido: ahí llegan las notificaciones de tus citas. Cada vez que guardes un cambio te enviaremos una confirmación, y si cambias de correo también avisaremos a tu correo anterior.',
   },
 ];
 
@@ -91,7 +96,7 @@ export default function MiPerfil() {
 
       {perfil && (
         <div className="card">
-          <h3 className="card__title">Mis datos</h3>
+          <h3 id="perfil-datos" className="card__title">Mis datos</h3>
           <div className="modal__row">
             <span>{NOMBRE_DOCUMENTO[perfil.tipoDocumento] || 'Documento'}</span>
             <span>{perfil.numeroDocumento}</span>

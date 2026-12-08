@@ -40,25 +40,22 @@ export function GuideProvider({ children }) {
     setStepIndex(0);
   }, []);
 
+  // Antes, "next" llamaba a setStepIndex DENTRO de la función que se le
+  // pasaba a setActiveGuideKey. En desarrollo, React.StrictMode ejecuta
+  // esas funciones dos veces (para detectar efectos secundarios), así que
+  // el paso avanzaba de 2 en 2 (1 -> 3 -> 5...). Ahora cada actualización
+  // es independiente y no tiene efectos secundarios.
   const next = useCallback(() => {
-    setActiveGuideKey((key) => {
-      const steps = stepsRef.current[key] || [];
-      setStepIndex((i) => {
-        if (i + 1 >= steps.length) return i;
-        return i + 1;
-      });
-      return key;
-    });
-  }, []);
+    const steps = stepsRef.current[activeGuideKey] || [];
+    setStepIndex((i) => Math.min(i + 1, Math.max(steps.length - 1, 0)));
+  }, [activeGuideKey]);
 
   const skipAll = useCallback(() => {
-    setActiveGuideKey((key) => {
-      if (key) {
-        guardarOmitidas(Array.from(new Set([...leerOmitidas(), key])));
-      }
-      return null;
-    });
-  }, []);
+    if (activeGuideKey) {
+      guardarOmitidas(Array.from(new Set([...leerOmitidas(), activeGuideKey])));
+    }
+    setActiveGuideKey(null);
+  }, [activeGuideKey]);
 
   const finalizar = useCallback(() => setActiveGuideKey(null), []);
 
