@@ -6,6 +6,7 @@ import { usePageGuide } from '../hooks/usePageGuide.js';
 import TextInput from '../components/ui/TextInput.jsx';
 import SelectInput from '../components/ui/SelectInput.jsx';
 import Button from '../components/ui/Button.jsx';
+import CorreoHint from '../components/ui/CorreoHint.jsx';
 
 const PASOS_GUIA = [
   {
@@ -231,7 +232,7 @@ export default function Registro() {
           />
         </div>
 
-        <div id="registro-correo">
+        <div id="registro-correo" className="field-with-hint">
           <TextInput
             icon={Mail}
             type="email"
@@ -241,6 +242,7 @@ export default function Registro() {
             error={form.correo && !correoValido ? 'Ingresa un correo válido.' : ''}
             required
           />
+          <CorreoHint />
         </div>
         <div id="registro-celular">
           <TextInput

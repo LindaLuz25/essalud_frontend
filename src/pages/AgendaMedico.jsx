@@ -82,7 +82,11 @@ export default function AgendaMedico() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cmpMedico, anio, mes]);
 
+  // No se puede navegar a meses anteriores al actual (ya pasaron).
+  const esMesActual = anio === hoy.getFullYear() && mes === hoy.getMonth() + 1;
+
   function mesAnterior() {
+    if (esMesActual) return;
     if (mes === 1) {
       setMes(12);
       setAnio((a) => a - 1);
@@ -148,7 +152,7 @@ export default function AgendaMedico() {
       {cmpMedico && (
         <div className="card">
           <div className="month-nav">
-            <Button variant="outline" className="btn-sm btn-icon" onClick={mesAnterior} disabled={cargandoAgenda} aria-label="Mes anterior">
+            <Button variant="outline" className="btn-sm btn-icon" onClick={mesAnterior} disabled={cargandoAgenda || esMesActual} aria-label="Mes anterior">
               <ChevronLeft size={18} /> Anterior
             </Button>
             <strong className="month-nav__label">

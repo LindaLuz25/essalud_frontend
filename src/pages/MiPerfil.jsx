@@ -4,6 +4,7 @@ import { obtenerPerfil, actualizarContacto } from '../api/pacientes.js';
 import PageHeader from '../components/layout/PageHeader.jsx';
 import TextInput from '../components/ui/TextInput.jsx';
 import Button from '../components/ui/Button.jsx';
+import CorreoHint from '../components/ui/CorreoHint.jsx';
 import { Mail, Smartphone, CheckCircle2 } from 'lucide-react';
 import { formatearFechaLarga } from '../utils/formato.js';
 
@@ -126,15 +127,18 @@ export default function MiPerfil() {
         <h3 id="perfil-contacto" className="card__title">Datos de contacto</h3>
         <form onSubmit={handleSubmit}>
           <label className="field-label">Correo electrónico</label>
-          <TextInput
-            icon={Mail}
-            type="email"
-            placeholder="Correo (para tus notificaciones de citas)"
-            value={correo}
-            onChange={(e) => setCorreo(e.target.value)}
-            error={correo && !correoValido ? 'Ingresa un correo válido.' : ''}
-            required
-          />
+          <div className="field-with-hint">
+            <TextInput
+              icon={Mail}
+              type="email"
+              placeholder="Correo (para tus notificaciones de citas)"
+              value={correo}
+              onChange={(e) => setCorreo(e.target.value)}
+              error={correo && !correoValido ? 'Ingresa un correo válido.' : ''}
+              required
+            />
+            <CorreoHint />
+          </div>
           <label className="field-label">Celular</label>
           <TextInput
             icon={Smartphone}

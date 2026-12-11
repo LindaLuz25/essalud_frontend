@@ -83,7 +83,8 @@ function RequisitosReminder({ requisitos }) {
 // PENDIENTE_REPROGRAMACION. El paciente elige una opción y confirma, o
 // rechaza todas.
 function PropuestaReprogramacion({ cita, onAceptar, onRechazar, disabled }) {
-  const opciones = cita.opcionesReprogramacion || [];
+  // Las opciones cuya fecha y hora ya pasaron no se muestran.
+  const opciones = (cita.opcionesReprogramacion || []).filter((op) => !yaPaso({ horario: op }));
   const [elegido, setElegido] = useState(opciones.length === 1 ? opciones[0].idHorario : null);
 
   if (opciones.length === 0) return null;

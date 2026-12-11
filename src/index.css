@@ -267,6 +267,35 @@ svg {
   margin-top: 4px;
   padding-left: 4px;
 }
+.field-with-hint {
+  margin-bottom: 14px;
+}
+.field-with-hint .field {
+  margin-bottom: 8px;
+}
+.field-hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--color-primary-soft);
+  border-left: 3px solid var(--color-primary);
+  color: var(--color-primary-dark);
+  font-size: 12px;
+  line-height: 1.45;
+  transition: background var(--transition), box-shadow var(--transition);
+}
+.field-hint svg {
+  margin-top: 1px;
+}
+/* Se resalta mientras el usuario escribe en el correo */
+.field-with-hint:focus-within .field-hint {
+  background: #d3e7fb;
+  box-shadow: 0 0 0 2px rgba(30, 136, 229, 0.2);
+}
+
 label.field-label {
   font-size: 12px;
   font-weight: 600;
